@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SKYHOLICC26 - Digital GPS Speedometer</title>
+  <style>
+    :root {
+      --bg: #090d16;
+      --panel: #111827;
+      --panel-border: #1f2937;
+      --cyan: #38bdf8;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #131c31 0%, var(--bg) 75%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px;
+    }
+
+    .topbar {
+      width: 100%;
+      max-width: 520px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .brand {
+      font-weight: 900;
+      font-style: italic;
+      letter-spacing: 1px;
+      color: var(--cyan);
+      font-size: 1.1rem;
+      text-decoration: none;
+    }
+
+    .back-link {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.85rem;
+      border: 1px solid var(--panel-border);
+      padding: 5px 10px;
+      border-radius: 6px;
+    }
+
+    .dash-card {
+      width: 100%;
+      max-width: 520px;
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      border-radius: 20px;
+      padding: 22px 20px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.55);
+    }
+
+    .status-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.12);
+      font-weight: 600;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--amber);
+    }
+
+    .dot.active {
+      background: var(--green);
+      box-shadow: 0 0 10px var(--green);
+    }
+
+    .dot.error {
+      background: var(--red);
+    }
+
+    /* Digital Speed Display */
+    .speed-box {
+      text-align: center;
+      padding: 18px 10px 14px;
+      border-radius: 16px;
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.95), rgba(2, 6, 23, 0.95));
+      border: 1px solid #1e293b;
+      margin-bottom: 18px;
+    }
+
+    .speed-value {
+      font-family: "Courier New", Consolas, monospace;
+      font-size: 5.4rem;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -2px;
+      color: #ffffff;
+      text-shadow: 0 0 24px rgba(56, 189, 248, 0.35);
+    }
+
+    .speed-unit {
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 3px;
+      color: var(--cyan);
+      margin-top: 6px;
+    }
+
+    /* Digital Bar Gauge */
+    .gauge-wrap {
+      margin-top: 16px;
+      padding: 0 8px;
+    }
+
+    .gauge-bar {
+      width: 100%;
+      height: 14px;
+      background: #0f172a;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid #1e293b;
+    }
+
+    .gauge-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #22c55e 0%, #38bdf8 55%, #f59e0b 80%, #ef4444 100%);
+      transition: width 0.25s ease-out;
+    }
+
+    .gauge-scale {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 4px;
+      font-family: monospace;
+    }
+
+    /* Metrics Grid */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .metric-card {
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .metric-card.highlight {
+      border-color: rgba(245, 158, 11, 0.45);
+      background: linear-gradient(145deg, rgba(245, 158, 11, 0.08), #0f172a);
+    }
+
+    .metric-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .metric-num {
+      font-family: "Courier New", Consolas, monospace;
+      font-size: 1.75rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .metric-card.highlight .metric-num {
+      color: var(--amber);
+    }
+
+    .metric-sub {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    /* Controls */
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    button {
+      border: none;
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s, opacity 0.2s;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .btn-start {
+      background: var(--green);
+      color: #052e16;
+    }
+
+    .btn-stop {
+      background: var(--red);
+      color: #ffffff;
+    }
+
+    .btn-reset {
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid #334155;
+    }
+
+    .tips-box {
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.2);
+      border-radius: 10px;
+      padding: 11px 13px;
+      font-size: 0.8rem;
+      color: #cbd5e1;
+      line-height: 1.45;
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <a href="index.html" class="brand">SKYHOLICC26 // GPS</a>
+    <a href="index.html" class="back-link">&larr; Kembali</a>
+  </div>
+
+  <div class="dash-card">
+    <div class="status-row">
+      <div class="badge">
+        <span class="dot" id="gps-dot"></span>
+        <span id="gps-status">GPS Siap (Klik Mulai)</span>
+      </div>
+      <div id="accuracy-text">Akurasi: -- m</div>
+    </div>
+
+    <div class="speed-box">
+      <div class="speed-value" id="current-speed">0</div>
+      <div class="speed-unit">KM/H</div>
+
+      <div class="gauge-wrap">
+        <div class="gauge-bar">
+          <div class="gauge-fill" id="gauge-fill"></div>
+        </div>
+        <div class="gauge-scale">
+          <span>0</span>
+          <span>40</span>
+          <span>80</span>
+          <span>120</span>
+          <span>160+</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="metrics-grid">
+      <div class="metric-card highlight">
+        <div class="metric-label">Top Speed Tertinggi</div>
+        <div class="metric-num"><span id="top-speed">0.0</span> <small style="font-size:0.85rem;">km/h</small></div>
+        <div class="metric-sub" id="top-speed-time">Belum ada rekor</div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-label">Jarak Tempuh Sesi</div>
+        <div class="metric-num"><span id="distance-m">0</span> <small style="font-size:0.85rem;">m</small></div>
+        <div class="metric-sub" id="distance-km">0.00 km</div>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button id="toggle-btn" class="btn-start" onclick="toggleTracking()">MULAI REKAM</button>
+      <button class="btn-reset" onclick="resetRecords()">RESET REKOR</button>
+    </div>
+
+    <div class="tips-box">
+      <strong>Tips Tes di Dalam Tas:</strong> Klik <b>MULAI REKAM</b> dulu sebelum HP dimasukkan ke tas agar izin GPS &amp; mode layar tetap menyala aktif. Rekor Top Speed otomatis tersimpan di perangkat.
+    </div>
+  </div>
+
+  <script>
+    let watchId = null;
+    let isTracking = false;
+    let lastCoords = null;
+    let totalDistanceMeters = 0;
+    let wakeLock = null;
+
+    // Muat top speed tersimpan dari localStorage
+    let topSpeed = parseFloat(localStorage.getItem("skyholicc_top_speed") || "0");
+    let topSpeedTime = localStorage.getItem("skyholicc_top_speed_time") || "Belum ada rekor";
+
+    document.getElementById("top-speed").textContent = topSpeed.toFixed(1);
+    document.getElementById("top-speed-time").textContent = topSpeedTime;
+
+    // Rumus Haversine untuk menghitung jarak antar 2 titik GPS dalam meter
+    function calcDistanceMeters(lat1, lon1, lat2, lon2) {
+      const R = 6371000; // Radius bumi (meter)
+      const toRad = (deg) => (deg * Math.PI) / 180;
+      const dLat = toRad(lat2 - lat1);
+      const dLon = toRad(lon2 - lon1);
+      const a =
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+        Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      return R * c;
+    }
+
+    async function requestWakeLock() {
+      try {
+        if ("wakeLock" in navigator) {
+          wakeLock = await navigator.wakeLock.request("screen");
+        }
+      } catch (err) {
+        console.log("WakeLock tidak didukung/ditolak:", err);
+      }
+    }
+
+    function releaseWakeLock() {
+      if (wakeLock) {
+        wakeLock.release();
+        wakeLock = null;
+      }
+    }
+
+    function toggleTracking() {
+      if (!isTracking) {
+        startTracking();
+      } else {
+        stopTracking();
+      }
+    }
+
+    function startTracking() {
+      if (!("geolocation" in navigator)) {
+        alert("Browser HP ini tidak mendukung GPS Geolocation.");
+        return;
+      }
+
+      isTracking = true;
+      lastCoords = null;
+      requestWakeLock();
+
+      const btn = document.getElementById("toggle-btn");
+      btn.textContent = "BERHENTI";
+      btn.className = "btn-stop";
+
+      setStatus("Mencari sinyal GPS...", "waiting");
+
+      watchId = navigator.geolocation.watchPosition(
+        onPositionUpdate,
+        onPositionError,
+        {
+          enableHighAccuracy: true,
+          maximumAge: 0,
+          timeout: 10000
+        }
+      );
+    }
+
+    function stopTracking() {
+      isTracking = false;
+      if (watchId !== null) {
+        navigator.geolocation.clearWatch(watchId);
+        watchId = null;
+      }
+      releaseWakeLock();
+
+      const btn = document.getElementById("toggle-btn");
+      btn.textContent = "MULAI REKAM";
+      btn.className = "btn-start";
+
+      document.getElementById("current-speed").textContent = "0";
+      document.getElementById("gauge-fill").style.width = "0%";
+      setStatus("Perekaman dihentikan", "waiting");
+    }
+
+    function onPositionUpdate(pos) {
+      const { latitude, longitude, speed, accuracy } = pos.coords;
+
+      document.getElementById("accuracy-text").textContent = `Akurasi: ±${Math.round(accuracy)} m`;
+
+      // Filter akurasi: abaikan lonjakan sinyal buruk (> 25 meter)
+      if (accuracy && accuracy > 25) {
+        setStatus("Sinyal GPS lemah (menunggu akurasi...)", "waiting");
+        return;
+      }
+
+      setStatus("GPS Terkunci & Merekam", "active");
+
+      // Hitung jarak tempuh dalam meter
+      let segmentDist = 0;
+      if (lastCoords) {
+        segmentDist = calcDistanceMeters(
+          lastCoords.latitude,
+          lastCoords.longitude,
+          latitude,
+          longitude
+        );
+        // Tambahkan jarak hanya jika perpindahan realistis (> 1.5 meter agar tidak drift saat diam)
+        if (segmentDist > 1.5 && segmentDist < 150) {
+          totalDistanceMeters += segmentDist;
+          document.getElementById("distance-m").textContent = Math.round(totalDistanceMeters);
+          document.getElementById("distance-km").textContent = (totalDistanceMeters / 1000).toFixed(2) + " km";
+        }
+      }
+      lastCoords = { latitude, longitude };
+
+      // Hitung kecepatan (m/s -> km/h)
+      let speedKmh = 0;
+      if (speed !== null && !isNaN(speed)) {
+        speedKmh = speed * 3.6;
+      }
+
+      // Hilangkan noise kecil saat motor berhenti (< 2 km/h)
+      if (speedKmh < 2) speedKmh = 0;
+
+      // Update angka speedometer digital
+      document.getElementById("current-speed").textContent = Math.round(speedKmh);
+
+      // Update bar gauge (skala maksimal bar 160 km/h)
+      const pct = Math.min((speedKmh / 160) * 100, 100);
+      document.getElementById("gauge-fill").style.width = pct + "%";
+
+      // Cek & catat Top Speed tertinggi otomatis
+      if (speedKmh > topSpeed) {
+        topSpeed = parseFloat(speedKmh.toFixed(1));
+        const now = new Date();
+        const timeStr = "Tercatat pukul " + now.toLocaleTimeString("id-ID");
+
+        localStorage.setItem("skyholicc_top_speed", topSpeed.toString());
+        localStorage.setItem("skyholicc_top_speed_time", timeStr);
+
+        document.getElementById("top-speed").textContent = topSpeed.toFixed(1);
+        document.getElementById("top-speed-time").textContent = timeStr;
+      }
+    }
+
+    function onPositionError(err) {
+      setStatus("Gagal akses GPS: " + err.message, "error");
+    }
+
+    function setStatus(text, state) {
+      document.getElementById("gps-status").textContent = text;
+      const dot = document.getElementById("gps-dot");
+      dot.className = "dot";
+      if (state === "active") dot.classList.add("active");
+      if (state === "error") dot.classList.add("error");
+    }
+
+    function resetRecords() {
+      topSpeed = 0;
+      totalDistanceMeters = 0;
+      lastCoords = null;
+      localStorage.removeItem("skyholicc_top_speed");
+      localStorage.removeItem("skyholicc_top_speed_time");
+
+      document.getElementById("top-speed").textContent = "0.0";
+      document.getElementById("top-speed-time").textContent = "Belum ada rekor";
+      document.getElementById("distance-m").textContent = "0";
+      document.getElementById("distance-km").textContent = "0.00 km";
+    }
+  </script>
+</body>
+</html>

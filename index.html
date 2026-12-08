@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SKYHOLICC26</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --accent: #2563eb;
+      --border: #e5e7eb;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", Roboto, Arial, sans-serif; }
+    body { background: var(--bg); color: var(--text); line-height: 1.6; }
+    .container { max-width: 1080px; margin: 24px auto; background: var(--card); border-radius: 12px; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.06); overflow: hidden; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; padding: 18px 32px; border-bottom: 1px solid var(--border); gap: 16px; }
+    .brand-logo {
+      font-size: 1.65rem; font-weight: 900; font-style: italic; letter-spacing: 1px; color: #111827; text-transform: uppercase;
+      background: linear-gradient(135deg, #e5e7eb 25%, transparent 25%) -8px 0, linear-gradient(225deg, #e5e7eb 25%, transparent 25%) -8px 0, linear-gradient(315deg, #e5e7eb 25%, transparent 25%), linear-gradient(45deg, #e5e7eb 25%, transparent 25%);
+      background-size: 16px 16px; padding: 4px 12px; border-radius: 6px; text-decoration: none;
+    }
+    nav { display: flex; flex-wrap: wrap; gap: 10px; font-size: 0.85rem; font-weight: 700; letter-spacing: 0.5px; color: #4b5563; }
+    nav a { text-decoration: none; color: inherit; padding: 4px 6px; border-radius: 4px; transition: color 0.2s, background 0.2s; }
+    nav a:hover { color: var(--accent); background: #eff6ff; }
+    main { padding: 28px 32px; }
+    .grid-2 { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 28px; align-items: start; }
+    .section-title { font-size: 1.15rem; font-weight: 700; margin-bottom: 14px; padding-left: 10px; border-left: 4px solid var(--accent); color: #111827; }
+    .intro-lead { font-size: 1.25rem; font-weight: 700; margin-bottom: 12px; color: #111827; }
+    .intro-sub { display: flex; align-items: center; gap: 10px; color: #374151; margin-bottom: 24px; }
+    .intro-sub i { font-size: 1.5rem; color: var(--accent); }
+    .about-card { background: #f9fafb; border: 1px solid var(--border); border-radius: 10px; padding: 18px 20px; margin-bottom: 24px; }
+    .about-card h3 { font-size: 1rem; margin-bottom: 8px; color: #111827; }
+    .about-quote { border-left: 3px solid #9ca3af; padding-left: 12px; color: #374151; margin-bottom: 8px; font-size: 0.95rem; }
+    .about-closing { color: #4b5563; font-size: 0.92rem; }
+    .exp-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-bottom: 28px; }
+    .exp-card { background: linear-gradient(145deg, #4b5563, #374151); color: #ffffff; border-radius: 10px; padding: 18px; display: flex; flex-direction: column; justify-content: space-between; min-height: 145px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08); }
+    .exp-card h4 { font-size: 1rem; margin-bottom: 6px; }
+    .exp-card p { font-size: 0.9rem; color: #e5e7eb; margin-bottom: 14px; }
+    .exp-footer { display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; border-top: 1px solid rgba(255, 255, 255, 0.15); padding-top: 10px; }
+    .exp-footer a { color: #93c5fd; text-decoration: none; font-weight: 600; }
+    .exp-footer a:hover { text-decoration: underline; }
+    .tech-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 24px; }
+    .tech-item { background: #f9fafb; border: 1px solid var(--border); border-radius: 10px; padding: 14px 8px; text-align: center; font-size: 0.85rem; font-weight: 600; color: #374151; }
+    .tech-item i { display: block; font-size: 1.8rem; margin-bottom: 6px; }
+    .sosmed-bar { display: flex; flex-wrap: wrap; gap: 14px; padding-top: 6px; }
+    .sosmed-btn { display: inline-flex; align-items: center; gap: 8px; padding: 9px 15px; border-radius: 8px; border: 1px solid var(--border); background: #ffffff; color: #1f2937; text-decoration: none; font-size: 0.92rem; font-weight: 600; transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s; }
+    .sosmed-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 10px rgba(0, 0, 0, 0.06); border-color: var(--accent); color: var(--accent); }
+    footer { text-align: center; padding: 16px; font-size: 0.85rem; color: var(--muted); border-top: 1px solid var(--border); background: #fafafa; }
+    @media (max-width: 820px) { .grid-2, .exp-grid { grid-template-columns: 1fr; } .tech-grid { grid-template-columns: repeat(2, 1fr); } }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <a href="index.html" class="brand-logo">SKYHOLICC26</a>
+      <nav>
+        <a href="#home">HOME</a> |
+        <a href="#projek">PROJEK</a> |
+        <a href="speedometer.html">SPEEDOMETER GPS</a> |
+        <a href="#kontak">HUBUNGI SAYA</a>
+      </nav>
+    </header>
+    <main id="home">
+      <div class="grid-2">
+        <div>
+          <h2 class="section-title">Perkenalan</h2>
+          <p class="intro-lead">Halo, saya [Nama Anda] – Mahasiswa yang lagi hobi ngoding.</p>
+          <div class="intro-sub">
+            <i class="fa-solid fa-graduation-cap"></i>
+            <span>Ini adalah tempat saya berbagi eksperimen dan hasil belajar saya.</span>
+          </div>
+
+          <h2 class="section-title" id="projek">Kotak Eksperimen</h2>
+          <div class="exp-grid">
+            <div class="exp-card">
+              <div>
+                <h4>A. GPS Speedometer Motor</h4>
+                <p>Speedometer digital dengan pencatat Top Speed otomatis via GPS HP.</p>
+              </div>
+              <div class="exp-footer">
+                <div><a href="speedometer.html">Buka Speedometer &rarr;</a></div>
+                <span>GPS</span>
+              </div>
+            </div>
+
+            <div class="exp-card">
+              <div>
+                <h4>B. Eksperimen HTML #1</h4>
+                <p>Landing page pertama buatan sendiri.</p>
+              </div>
+              <div class="exp-footer">
+                <div><a href="#home">Lihat Halaman</a></div>
+                <span>&lt;/&gt;</span>
+              </div>
+            </div>
+          </div>
+
+          <h2 class="section-title" id="kontak">Kontak &amp; Sosmed</h2>
+          <div class="sosmed-bar">
+            <a class="sosmed-btn" href="https://www.instagram.com/muhammadkholik26?gwpx=MW80aWx6ZGRyZG9xdQ==" target="_blank"><i class="fa-brands fa-instagram" style="color:#e1306c;"></i> Instagram</a>
+            <a class="sosmed-btn" href="https://tiktok.com/@username_kamu" target="_blank"><i class="fa-brands fa-tiktok" style="color:#111827;"></i> TikTok</a>
+            <a class="sosmed-btn" href="https://github.com/username_kamu" target="_blank"><i class="fa-brands fa-github" style="color:#111827;"></i> GitHub</a>
+            <a class="sosmed-btn" href="https://linkedin.com/in/username_kamu" target="_blank"><i class="fa-brands fa-linkedin" style="color:#0a66c2;"></i> LinkedIn</a>
+            <a class="sosmed-btn" href="mailto:emailanda@student.ac.id"><i class="fa-solid fa-envelope" style="color:#374151;"></i> Email</a>
+          </div>
+        </div>
+
+        <div>
+          <h2 class="section-title" id="tentang">Tentang Saya</h2>
+          <div class="about-card">
+            <h3>Kenapa Saya Bikin Website Ini?</h3>
+            <p class="about-quote">Murni iseng dan penasaran sama cara bikin website sendiri.</p>
+            <p class="about-closing">Selamat mengeksplorasi!</p>
+          </div>
+
+          <h2 class="section-title">Yang Lagi Dipelajari</h2>
+          <div class="tech-grid">
+            <div class="tech-item"><i class="fa-brands fa-python" style="color:#3776ab;"></i>Python</div>
+            <div class="tech-item"><i class="fa-brands fa-html5" style="color:#e34f26;"></i>HTML5</div>
+            <div class="tech-item"><i class="fa-brands fa-css3-alt" style="color:#1572b6;"></i>CSS3</div>
+            <div class="tech-item"><i class="fa-brands fa-git-alt" style="color:#f05032;"></i>Git</div>
+          </div>
+        </div>
+      </div>
+    </main>
+    <footer>&copy; 2026 SKYHOLICC26. Dibuat dengan Python &amp; Flask.</footer>
+  </div>
+</body>
+</html>
